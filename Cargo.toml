@@ -1,0 +1,20 @@
+[package]
+name = "ckboost-first-contract"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+# ckb-hash provides CKB's blake2b (personalization "ckb-default-hash").
+# The `ckb-contract` feature selects the pure-Rust blake2b-ref backend,
+# so no C compiler is needed to build this contract.
+ckb-hash = { version = "1.1.1", default-features = false, features = ["ckb-contract"] }
+# ckb-std without the `libc` feature: the contract only uses Rust APIs,
+# so it does not need the C helpers (which require clang to build).
+ckb-std = { version = "1.1.0", default-features = false, features = ["allocator", "calc-hash", "ckb-types", "dummy-atomic"] }
+
+# CKB scripts are size- and safety-sensitive: keep overflow checks on,
+# strip symbols, and compile as a single codegen unit.
+[profile.release]
+overflow-checks = true
+strip = true
+codegen-units = 1
